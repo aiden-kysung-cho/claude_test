@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MessageFlow — 팀 소통의 미래</title>
+  <style>
+    /* ─── 리셋 & 기본 ─── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    /* ─── 디자인 토큰 ─── */
+    :root {
+      --bg-base:        #0a0b1a;
+      --bg-surface:     #0f1130;
+      --grad-primary:   linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+      --glass-bg:       rgba(255, 255, 255, 0.07);
+      --glass-bg-hover: rgba(255, 255, 255, 0.12);
+      --glass-border:   rgba(255, 255, 255, 0.15);
+      --glass-blur:     blur(20px);
+      --text-primary:   rgba(255, 255, 255, 0.95);
+      --text-secondary: rgba(255, 255, 255, 0.65);
+      --text-muted:     rgba(255, 255, 255, 0.40);
+      --accent-purple:  #a78bfa;
+      --accent-blue:    #60a5fa;
+      --accent-pink:    #f472b6;
+      --accent-green:   #34d399;
+      --card-radius:    24px;
+      --btn-radius:     12px;
+      --shadow-card:    0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.12);
+      --shadow-glow:    0 0 40px rgba(118, 75, 162, 0.35);
+      --container-max:  1200px;
+      --section-py:     120px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo',
+                   'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    section { padding: var(--section-py) 0; }
+
+    /* ─── 글래스 카드 ─── */
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--card-radius);
+      box-shadow: var(--shadow-card);
+      transition: background 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .glass-card:hover {
+      background: var(--glass-bg-hover);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-card), var(--shadow-glow);
+    }
+
+    /* ─── 버튼 ─── */
+    .btn-primary {
+      display: inline-block;
+      padding: 14px 32px;
+      border-radius: var(--btn-radius);
+      background: var(--grad-primary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      border: none;
+      text-decoration: none;
+      box-shadow: 0 4px 20px rgba(118, 75, 162, 0.5);
+      transition: box-shadow 0.2s ease, transform 0.15s ease;
+    }
+    .btn-primary:hover {
+      box-shadow: 0 8px 30px rgba(118, 75, 162, 0.7);
+      transform: translateY(-2px);
+    }
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
+      border-radius: var(--btn-radius);
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 1rem;
+      text-decoration: none;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .btn-ghost:hover {
+      background: var(--glass-bg-hover);
+      transform: translateY(-2px);
+    }
+
+    /* ─── 섹션 헤더 ─── */
+    .section-header {
+      text-align: center;
+      margin-bottom: 64px;
+    }
+    .section-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent-purple);
+      background: rgba(167, 139, 250, 0.12);
+      border: 1px solid rgba(167, 139, 250, 0.3);
+      border-radius: 100px;
+      padding: 4px 14px;
+      margin-bottom: 16px;
+    }
+    .section-header h2 {
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: 16px;
+    }
+    .section-header p {
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    /* ─── 스크롤 애니메이션 ─── */
+    .aos {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .aos.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .aos-d1 { transition-delay: 0.05s; }
+    .aos-d2 { transition-delay: 0.15s; }
+    .aos-d3 { transition-delay: 0.25s; }
+    .aos-d4 { transition-delay: 0.35s; }
+    .aos-d5 { transition-delay: 0.45s; }
+    .aos-d6 { transition-delay: 0.55s; }
+
+    /* ════════════════════════════
+       A. 네비게이션
+    ════════════════════════════ */
+    #navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      padding: 0 24px;
+      transition: background 0.3s ease, border-color 0.3s ease, backdrop-filter 0.3s ease;
+    }
+    #navbar.scrolled {
+      background: rgba(10, 11, 26, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .nav-inner {
+      max-width: var(--container-max);
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      height: 68px;
+      gap: 32px;
+    }
+    .nav-logo {
+      font-size: 1.2rem;
+      font-weight: 800;
+      background: var(--grad-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+    .nav-links {
+      display: flex;
+      list-style: none;
+      gap: 4px;
+      flex: 1;
+    }
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: 8px;
+      transition: color 0.2s ease, background 0.2s ease;
+    }
+    .nav-links a:hover {
+      color: var(--text-primary);
+      background: var(--glass-bg);
+    }
+    .nav-cta {
+      padding: 9px 22px;
+      border-radius: var(--btn-radius);
+      background: var(--grad-primary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.875rem;
+      text-decoration: none;
+      white-space: nowrap;
+      box-shadow: 0 2px 12px rgba(118, 75, 162, 0.4);
+      transition: box-shadow 0.2s ease, transform 0.15s ease;
+    }
+    .nav-cta:hover { box-shadow: 0 4px 20px rgba(118, 75, 162, 0.6); transform: translateY(-1px); }
+    .hamburger {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--text-primary);
+      font-size: 1.4rem;
+      cursor: pointer;
+      padding: 4px 8px;
+      margin-left: auto;
+    }
+    .nav-drawer {
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      padding: 12px 0 20px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .nav-drawer.open { display: flex; }
+    .nav-drawer a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-weight: 500;
+      padding: 10px 16px;
+      border-radius: 8px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .nav-drawer a:hover { background: var(--glass-bg); color: var(--text-primary); }
+
+    /* ════════════════════════════
+       B. 히어로
+    ════════════════════════════ */
+    #hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 140px 24px 80px;
+      overflow: hidden;
+    }
+    .hero-orbs {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+    }
+    .orb-1 {
+      width: 600px; height: 600px;
+      background: rgba(102, 126, 234, 0.4);
+      top: -150px; left: -100px;
+      animation: orbDrift1 10s ease-in-out infinite;
+    }
+    .orb-2 {
+      width: 500px; height: 500px;
+      background: rgba(118, 75, 162, 0.38);
+      top: 50%; right: -80px;
+      transform: translateY(-50%);
+      animation: orbDrift2 14s ease-in-out infinite;
+    }
+    .orb-3 {
+      width: 400px; height: 400px;
+      background: rgba(240, 147, 251, 0.28);
+      bottom: -80px; left: 30%;
+      animation: orbDrift3 12s ease-in-out infinite;
+    }
+    @keyframes orbDrift1 {
+      0%,100% { transform: translate(0,0) scale(1); }
+      33%      { transform: translate(60px,-40px) scale(1.05); }
+      66%      { transform: translate(-30px,50px) scale(0.97); }
+    }
+    @keyframes orbDrift2 {
+      0%,100% { transform: translateY(-50%) translate(0,0) scale(1); }
+      50%      { transform: translateY(-50%) translate(-70px,30px) scale(1.08); }
+    }
+    @keyframes orbDrift3 {
+      0%,100% { transform: translate(0,0) scale(1); }
+      40%      { transform: translate(40px,50px) scale(0.95); }
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: var(--container-max);
+      margin: 0 auto;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+    .hero-text { }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent-purple);
+      background: rgba(167, 139, 250, 0.12);
+      border: 1px solid rgba(167, 139, 250, 0.3);
+      border-radius: 100px;
+      padding: 5px 14px;
+      margin-bottom: 24px;
+    }
+    .hero-title {
+      font-size: clamp(2.4rem, 5.5vw, 4rem);
+      font-weight: 800;
+      line-height: 1.12;
+      margin-bottom: 20px;
+      letter-spacing: -0.02em;
+    }
+    .hero-title span {
+      background: var(--grad-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-sub {
+      font-size: 1.1rem;
+      color: var(--text-secondary);
+      max-width: 480px;
+      margin-bottom: 36px;
+      line-height: 1.75;
+    }
+    .hero-actions {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .hero-note {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* 히어로 UI 모형 */
+    .hero-mockup {
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--card-radius);
+      box-shadow: var(--shadow-card), 0 0 60px rgba(102, 126, 234, 0.2);
+      padding: 20px;
+      min-height: 360px;
+    }
+    .mockup-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      margin-bottom: 16px;
+    }
+    .mockup-dots { display: flex; gap: 6px; }
+    .mockup-dots span {
+      width: 10px; height: 10px; border-radius: 50%;
+    }
+    .mockup-dots span:nth-child(1) { background: #ff5f57; }
+    .mockup-dots span:nth-child(2) { background: #febc2e; }
+    .mockup-dots span:nth-child(3) { background: #28c840; }
+    .mockup-title {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      flex: 1;
+      text-align: center;
+    }
+    .mockup-body { display: flex; gap: 14px; height: 280px; }
+    .mockup-sidebar {
+      width: 120px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .mockup-channel {
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .mockup-channel.active {
+      background: rgba(167, 139, 250, 0.2);
+      color: var(--accent-purple);
+      font-weight: 600;
+    }
+    .mockup-channel::before { content: "# "; }
+    .mockup-chat {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow: hidden;
+    }
+    .msg { display: flex; gap: 8px; align-items: flex-start; }
+    .msg-avatar {
+      width: 28px; height: 28px; border-radius: 50%;
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.65rem; font-weight: 700; color: #fff;
+    }
+    .msg-body { flex: 1; }
+    .msg-name { font-size: 0.65rem; font-weight: 600; margin-bottom: 3px; }
+    .msg-bubble {
+      background: rgba(255,255,255,0.07);
+      border-radius: 0 12px 12px 12px;
+      padding: 8px 12px;
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+    .msg.own { flex-direction: row-reverse; }
+    .msg.own .msg-bubble {
+      background: rgba(118, 75, 162, 0.3);
+      border-radius: 12px 0 12px 12px;
+      color: var(--text-primary);
+    }
+    .msg.own .msg-name { text-align: right; }
+    .mockup-input {
+      margin-top: auto;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* ════════════════════════════
+       C. 신뢰 배너
+    ════════════════════════════ */
+    #trust {
+      padding: 48px 0;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      overflow: hidden;
+    }
+    .trust-label {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-bottom: 28px;
+      letter-spacing: 0.04em;
+    }
+    .logo-scroll { overflow: hidden; position: relative; }
+    .logo-scroll::before,
+    .logo-scroll::after {
+      content: '';
+      position: absolute;
+      top: 0; bottom: 0;
+      width: 80px;
+      z-index: 2;
+    }
+    .logo-scroll::before {
+      left: 0;
+      background: linear-gradient(to right, var(--bg-base), transparent);
+    }
+    .logo-scroll::after {
+      right: 0;
+      background: linear-gradient(to left, var(--bg-base), transparent);
+    }
+    .logo-track {
+      display: flex;
+      width: max-content;
+      gap: 60px;
+      animation: marquee 20s linear infinite;
+    }
+    .logo-item {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+      letter-spacing: 0.04em;
+      transition: color 0.2s ease;
+    }
+    .logo-item:hover { color: var(--text-secondary); }
+    @keyframes marquee {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* ════════════════════════════
+       D. 기능 섹션
+    ════════════════════════════ */
+    #features { background: var(--bg-surface); }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .feature-card {
+      padding: 32px 28px;
+    }
+    .feature-icon {
+      width: 52px; height: 52px;
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 20px;
+      font-size: 1.5rem;
+      position: relative;
+    }
+    .fi-blue   { background: rgba(96, 165, 250, 0.15); border: 1px solid rgba(96,165,250,0.25); }
+    .fi-purple { background: rgba(167,139,250,0.15); border: 1px solid rgba(167,139,250,0.25); }
+    .fi-pink   { background: rgba(244,114,182,0.15); border: 1px solid rgba(244,114,182,0.25); }
+    .fi-green  { background: rgba(52,211,153,0.15); border: 1px solid rgba(52,211,153,0.25); }
+    .fi-orange { background: rgba(251,191,36,0.15); border: 1px solid rgba(251,191,36,0.25); }
+    .fi-teal   { background: rgba(45,212,191,0.15); border: 1px solid rgba(45,212,191,0.25); }
+    .feature-card h3 {
+      font-size: 1.08rem; font-weight: 600; margin-bottom: 10px;
+    }
+    .feature-card p {
+      font-size: 0.875rem; color: var(--text-secondary); line-height: 1.65;
+    }
+
+    /* ════════════════════════════
+       E. 작동 방식
+    ════════════════════════════ */
+    .steps-container {
+      display: flex;
+      gap: 0;
+      align-items: flex-start;
+    }
+    .step {
+      flex: 1;
+      text-align: center;
+      padding: 40px 28px;
+    }
+    .step-connector {
+      flex-shrink: 0;
+      width: 60px;
+      height: 2px;
+      border-top: 2px dashed rgba(167,139,250,0.35);
+      margin-top: 56px;
+    }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      background: var(--grad-primary);
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 20px rgba(118,75,162,0.4);
+    }
+    .step h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 10px; }
+    .step p  { font-size: 0.875rem; color: var(--text-secondary); line-height: 1.65; }
+
+    /* ════════════════════════════
+       F. 요금제
+    ════════════════════════════ */
+    #pricing { background: var(--bg-surface); }
+    .billing-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 48px;
+    }
+    .toggle-label {
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+    .toggle-label.active { color: var(--text-primary); font-weight: 600; }
+    .toggle-switch {
+      position: relative;
+      width: 48px; height: 26px;
+    }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider {
+      position: absolute;
+      inset: 0;
+      background: rgba(167,139,250,0.25);
+      border: 1px solid rgba(167,139,250,0.35);
+      border-radius: 100px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+    .toggle-slider::before {
+      content: '';
+      position: absolute;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      top: 3px; left: 3px;
+      transition: transform 0.2s ease;
+    }
+    .toggle-switch input:checked + .toggle-slider { background: rgba(167,139,250,0.5); }
+    .toggle-switch input:checked + .toggle-slider::before { transform: translateX(22px); }
+    .annual-badge {
+      display: none;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #fff;
+      background: var(--accent-green);
+      border-radius: 100px;
+      padding: 2px 8px;
+    }
+    .annual-badge.show { display: inline; }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+    .pricing-card {
+      padding: 36px 32px;
+    }
+    .pricing-card.featured {
+      border-color: rgba(167,139,250,0.45);
+      background: rgba(167,139,250,0.08);
+      box-shadow: var(--shadow-card), 0 0 40px rgba(167,139,250,0.15);
+      position: relative;
+      transform: scale(1.03);
+    }
+    .pricing-card.featured:hover { transform: scale(1.03) translateY(-4px); }
+    .popular-badge {
+      position: absolute;
+      top: -12px; left: 50%;
+      transform: translateX(-50%);
+      background: var(--grad-primary);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 16px;
+      border-radius: 100px;
+      white-space: nowrap;
+    }
+    .plan-name {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+    .plan-price {
+      font-size: 2.6rem;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .plan-price span { font-size: 1rem; font-weight: 500; color: var(--text-secondary); }
+    .plan-desc {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-bottom: 24px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .plan-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+    .plan-features li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+    .plan-features li::before {
+      content: "✓";
+      color: var(--accent-green);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .plan-btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      padding: 13px;
+      border-radius: var(--btn-radius);
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s ease;
+    }
+    .plan-btn-outline {
+      background: none;
+      border: 1px solid var(--glass-border);
+      color: var(--text-primary);
+    }
+    .plan-btn-outline:hover { background: var(--glass-bg); }
+    .plan-btn-primary {
+      background: var(--grad-primary);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(118,75,162,0.4);
+    }
+    .plan-btn-primary:hover { box-shadow: 0 6px 24px rgba(118,75,162,0.6); transform: translateY(-1px); }
+
+    /* ════════════════════════════
+       G. 고객 후기
+    ════════════════════════════ */
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .testimonial-card {
+      padding: 32px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .stars { color: #fbbf24; font-size: 0.9rem; letter-spacing: 2px; }
+    .testimonial-text {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.75;
+      flex: 1;
+      font-style: italic;
+    }
+    .testimonial-author { display: flex; align-items: center; gap: 12px; }
+    .author-avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem; font-weight: 700; color: #fff;
+      flex-shrink: 0;
+    }
+    .author-info { }
+    .author-name { font-size: 0.875rem; font-weight: 600; }
+    .author-role { font-size: 0.75rem; color: var(--text-muted); }
+
+    /* ════════════════════════════
+       H. 최종 CTA
+    ════════════════════════════ */
+    #cta-final {
+      position: relative;
+      overflow: hidden;
+      padding: var(--section-py) 24px;
+    }
+    .cta-orbs { position: absolute; inset: 0; pointer-events: none; }
+    .cta-orb-1 {
+      position: absolute;
+      width: 400px; height: 400px;
+      border-radius: 50%;
+      background: rgba(102,126,234,0.3);
+      filter: blur(80px);
+      top: -100px; left: -80px;
+    }
+    .cta-orb-2 {
+      position: absolute;
+      width: 350px; height: 350px;
+      border-radius: 50%;
+      background: rgba(240,147,251,0.25);
+      filter: blur(80px);
+      bottom: -80px; right: -60px;
+    }
+    .cta-box {
+      position: relative;
+      z-index: 1;
+      max-width: 640px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .cta-box h2 {
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 800;
+      margin-bottom: 16px;
+      line-height: 1.2;
+    }
+    .cta-box p {
+      color: var(--text-secondary);
+      font-size: 1.05rem;
+      margin-bottom: 36px;
+    }
+    .cta-box .btn-primary {
+      font-size: 1.05rem;
+      padding: 16px 40px;
+    }
+    .cta-note {
+      margin-top: 16px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* ════════════════════════════
+       I. 푸터
+    ════════════════════════════ */
+    footer {
+      background: rgba(0,0,0,0.3);
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding: 60px 24px 32px;
+    }
+    .footer-grid {
+      max-width: var(--container-max);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 40px;
+      padding-bottom: 48px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      margin-bottom: 32px;
+    }
+    .footer-brand .nav-logo { font-size: 1.3rem; display: block; margin-bottom: 12px; }
+    .footer-brand p { font-size: 0.82rem; color: var(--text-muted); line-height: 1.65; max-width: 240px; }
+    .footer-col h4 {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .footer-col ul li a {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+    .footer-col ul li a:hover { color: var(--text-primary); }
+    .footer-bottom {
+      max-width: var(--container-max);
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .footer-bottom p { font-size: 0.78rem; color: var(--text-muted); }
+    .footer-legal { display: flex; gap: 20px; }
+    .footer-legal a {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+    .footer-legal a:hover { color: var(--text-secondary); }
+
+    /* ════════════════════════════
+       반응형
+    ════════════════════════════ */
+    @media (max-width: 1024px) {
+      .hero-content      { grid-template-columns: 1fr; }
+      .hero-mockup       { display: none; }
+      .features-grid,
+      .pricing-grid,
+      .testimonials-grid { grid-template-columns: repeat(2, 1fr); }
+      .footer-grid       { grid-template-columns: repeat(2, 1fr); }
+      .pricing-card.featured { transform: scale(1); }
+      .pricing-card.featured:hover { transform: translateY(-4px); }
+    }
+
+    @media (max-width: 640px) {
+      :root { --section-py: 72px; }
+      .nav-links, .nav-cta { display: none; }
+      .hamburger { display: block; }
+      .features-grid,
+      .pricing-grid,
+      .testimonials-grid,
+      .footer-grid { grid-template-columns: 1fr; }
+      .steps-container { flex-direction: column; align-items: center; }
+      .step-connector  { display: none; }
+      .hero-title      { font-size: 2.2rem; }
+      .footer-bottom   { flex-direction: column; align-items: flex-start; }
+    }
+
+    /* prefers-reduced-motion */
+    @media (prefers-reduced-motion: reduce) {
+      .orb-1, .orb-2, .orb-3 { animation: none; }
+      .logo-track              { animation: none; }
+      .aos                     { opacity: 1; transform: none; transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━ A. 네비게이션 ━━━━━━━━━━━━━━━━━━━━ -->
+  <nav id="navbar">
+    <div class="nav-inner">
+      <a class="nav-logo" href="#">MessageFlow</a>
+      <ul class="nav-links">
+        <li><a href="#features">기능</a></li>
+        <li><a href="#how">이용 방법</a></li>
+        <li><a href="#pricing">요금제</a></li>
+        <li><a href="#testimonials">고객 후기</a></li>
+      </ul>
+      <a href="#cta-final" class="nav-cta">무료 시작</a>
+      <button class="hamburger" id="hamburger" aria-label="메뉴 열기">☰</button>
+    </div>
+    <div class="nav-drawer" id="navDrawer">
+      <a href="#features">기능</a>
+      <a href="#how">이용 방법</a>
+      <a href="#pricing">요금제</a>
+      <a href="#testimonials">고객 후기</a>
+      <a href="#cta-final" style="color:var(--accent-purple);font-weight:700;">무료 시작</a>
+    </div>
+  </nav>
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━ B. 히어로 ━━━━━━━━━━━━━━━━━━━━ -->
+  <section id="hero">
+    <div class="hero-orbs">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+    <div class="hero-content">
+      <div class="hero-text">
+        <span class="hero-badge">🏆 2024 대한민국 SaaS 혁신 어워드 수상</span>
+        <h1 class="hero-title">팀의 소통,<br><span>한 곳에서</span><br>더 빠르게</h1>
+        <p class="hero-sub">실시간 메시지, 파일 공유, HD 영상 회의까지. 흩어진 커뮤니케이션 도구를 하나로 통합해 팀의 집중력과 생산성을 높이세요.</p>
+        <div class="hero-actions">
+          <a href="#cta-final" class="btn-primary">무료로 시작하기</a>
+          <a href="#how" class="btn-ghost">작동 방식 보기 ▶</a>
+        </div>
+        <p class="hero-note">신용카드 불필요 &nbsp;·&nbsp; 14일 무료 체험 &nbsp;·&nbsp; 언제든 취소 가능</p>
+      </div>
+
+      <!-- CSS UI 모형 -->
+      <div class="hero-mockup" aria-hidden="true">
+        <div class="mockup-header">
+          <div class="mockup-dots">
+            <span></span><span></span><span></span>
+          </div>
+          <span class="mockup-title">MessageFlow — #개발팀</span>
+        </div>
+        <div class="mockup-body">
+          <div class="mockup-sidebar">
+            <div class="mockup-channel active">개발팀</div>
+            <div class="mockup-channel">디자인팀</div>
+            <div class="mockup-channel">마케팅</div>
+            <div class="mockup-channel">공지사항</div>
+            <div class="mockup-channel">일반</div>
+          </div>
+          <div class="mockup-chat">
+            <div class="msg">
+              <div class="msg-avatar" style="background:linear-gradient(135deg,#667eea,#764ba2)">김</div>
+              <div class="msg-body">
+                <div class="msg-name" style="color:#a78bfa">김지훈</div>
+                <div class="msg-bubble">새 배포 준비 완료됐습니다 🚀 PR 확인 부탁드려요!</div>
+              </div>
+            </div>
+            <div class="msg">
+              <div class="msg-avatar" style="background:linear-gradient(135deg,#f093fb,#f5576c)">이</div>
+              <div class="msg-body">
+                <div class="msg-name" style="color:#f472b6">이수연</div>
+                <div class="msg-bubble">리뷰 완료! 코드 너무 깔끔해요 👍</div>
+              </div>
+            </div>
+            <div class="msg own">
+              <div class="msg-avatar" style="background:linear-gradient(135deg,#43e97b,#38f9d7)">나</div>
+              <div class="msg-body">
+                <div class="msg-name" style="color:#34d399">나</div>
+                <div class="msg-bubble">감사합니다! 오늘 오후에 배포 진행할게요.</div>
+              </div>
+            </div>
+            <div class="msg">
+              <div class="msg-avatar" style="background:linear-gradient(135deg,#4facfe,#00f2fe)">박</div>
+              <div class="msg-body">
+                <div class="msg-name" style="color:#60a5fa">박민준</div>
+                <div class="msg-bubble">QA 체크리스트 공유할게요 📋</div>
+              </div>
+            </div>
+            <div class="mockup-input">
+              <span>#개발팀 에 메시지 보내기...</span>
+              <span>↵</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━ C. 신뢰 배너 ━━━━━━━━━━━━━━━━━━━━ -->
+  <section id="trust">
+    <p class="trust-label">3,000개 이상의 기업이 신뢰합니다</p>
+    <div class="logo-scroll">
+      <div class="logo-track">
+        <span class="logo-item">삼성SDS</span>
+        <span class="logo-item">LG CNS</span>
+        <span class="logo-item">SK텔레콤</span>
+        <span class="logo-item">카카오엔터프라이즈</span>
+        <span class="logo-item">네이버클라우드</span>
+        <span class="logo-item">현대오토에버</span>
+        <span class="logo-item">롯데정보통신</span>
+        <span class="logo-item">KT클라우드</span>
+        <!-- 마키를 위해 복제 -->
+        <span class="logo-item">삼성SDS</span>
+        <span class="logo-item">LG CNS</span>
+        <span class="logo-item">SK텔레콤</span>
+        <span class="logo-item">카카오엔터프라이즈</span>
+        <span class="logo-item">네이버클라우드</span>
+        <span class="logo-item">현대오토에버</span>
+        <span class="logo-item">롯데정보통신</span>
+        <span class="logo-item">KT클라우드</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━ D. 기능 섹션 ━━━━━━━━━━━━━━━━━━━━ -->
+  <section id="features">
+    <div class="container">
+      <div class="section-header aos">
+        <div class="section-tag">핵심 기능</div>
+        <h2>업무에 필요한 모든 커뮤니케이션</h2>
+        <p>분산된 도구를 하나로 통합해 팀 생산성을 극대화합니다.</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card glass-card aos aos-d1">
+          <div class="feature-icon fi-blue">⚡</div>
+          <h3>실시간 메시징</h3>
+          <p>메시지 지연 없는 즉각적인 팀 소통. 읽음 확인, 반응 이모지, 스레드 답글로 맥락을 유지하세요.</p>
+        </div>
+        <div class="feature-card glass-card aos aos-d2">
+          <div class="feature-icon fi-purple">🔒</div>
+          <h3>엔터프라이즈 보안</h3>
+          <p>군사급 AES-256 암호화와 ISO 27001 인증. 모든 데이터는 국내 서버에 안전하게 저장됩니다.</p>
+        </div>
+        <div class="feature-card glass-card aos aos-d3">
+          <div class="feature-icon fi-pink">🔗</div>
+          <h3>400+ 서비스 연동</h3>
+          <p>Jira, Notion, GitHub, Google Workspace 등 기존 업무 도구와 즉시 연결해 워크플로를 자동화하세요.</p>
+        </div>
+        <div class="feature-card glass-card aos aos-d4">
+          <div class="feature-icon fi-green">📹</div>
+          <h3>HD 영상 회의</h3>
+          <p>최대 100명 동시 참여 가능. 화면 공유, 녹화, AI 자동 회의록 생성까지 한 번에 해결하세요.</p>
+        </div>
+        <div class="feature-card glass-card aos aos-d5">
+          <div class="feature-icon fi-orange">📁</div>
+          <h3>파일 공유 & 스마트 검색</h3>
+          <p>모든 포맷 지원. AI 기반 전문 검색으로 수년 전 파일도 몇 초 안에 찾을 수 있습니다.</p>
+        </div>
+        <div class="feature-card glass-card aos aos-d6">
+          <div class="feature-icon fi-teal">📊</div>
+          <h3>업무 분석 대시보드</h3>
+          <p>팀 응답 시간, 메시지 활동량, 채널별 참여도를 실시간으로 파악해 데이터 기반 의사결정을 내리세요.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━ E. 작동 방식 ━━━━━━━━━━━━━━━━━━━━ -->
+  <section id="how">
+    <div class="container">
+      <div class="section-header aos">
+        <div class="section-tag">간단한 시작</div>
+        <h2>3단계로 팀 소통을 혁신하세요</h2>
+        <p>복잡한 설치나 IT 팀의 지원 없이도 5분 안에 시작할 수 있습니다.</p>
+      </div>
+      <div class="steps-container">
+        <div class="step aos aos-d1">
+          <div class="step-num">01</div>
+          <h3>5분 만에 시작</h3>
+          <p>팀 이름과 이메일만 입력하면 즉시 워크스페이스가 생성됩니다. 복잡한 설치나 설정이 필요 없습니다.</p>
+        </div>
+        <div class="step-connector"></div>
+        <div class="step aos aos-d2">
+          <div class="step-num">02</div>
+          <h3>팀원 초대</h3>
+          <p>이메일 주소 또는 링크 공유로 팀원을 손쉽게 초대하세요. 역할별 권한 설정으로 보안을 유지합니다.</p>
+        </div>
+        <div class="step-connector"></div>
+        <div class="step aos aos-d3">
+          <div class="step-num">03</div>
+          <h3>즉시 소통 시작</h3>
+          <p>채널을 만들고 메시지를 주고받으세요. 파일 공유, 화상 회의, 일정 관리까지 모두 한 곳에서.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━ F. 요금제 ━━━━━━━━━━━━━━━━━━━━ -->
+  <section id="pricing">
+    <div class="container">
+      <div class="section-header aos">
+        <div class="section-tag">요금제</div>
+        <h2>팀 규모에 맞는 플랜을 선택하세요</h2>
+        <p>모든 플랜에 14일 무료 체험 제공. 언제든 업그레이드하거나 취소할 수 있습니다.</p>
+      </div>
+      <div class="billing-toggle">
+        <span class="toggle-label active" id="lblMonthly">월간 결제</span>
+        <label class="toggle-switch">
+          <input type="checkbox" id="billingToggle">
+          <span class="toggle-slider"></span>
+        </label>
+        <span class="toggle-label" id="lblAnnual">연간 결제</span>
+        <span class="annual-badge" id="annualBadge">20% 절약</span>
+      </div>
+      <div class="pricing-grid">
+        <!-- 무료 -->
+        <div class="pricing-card glass-card aos aos-d1">
+          <div class="plan-name">무료</div>
+          <div class="plan-price">₩0 <span>/ 월</span></div>
+          <div class="plan-desc">소규모 팀 · 최대 10명</div>
+          <ul class="plan-features">
+            <li>메시지 90일 보관</li>
+            <li>파일 공유 5GB</li>
+            <li>영상 회의 최대 15분</li>
+            <li>10개 앱 연동</li>
+            <li>기본 고객 지원</li>
+          </ul>
+          <a href="#" class="plan-btn plan-btn-outline">무료로 시작</a>
+        </div>
+        <!-- 프로 (추천) -->
+        <div class="pricing-card glass-card featured aos aos-d2">
+          <div class="popular-badge">가장 인기</div>
+          <div class="plan-name">프로</div>
+          <div class="plan-price"><span id="proPrice">₩9,900</span> <span>/ 사용자 / 월</span></div>
+          <div class="plan-desc">성장하는 팀 · 무제한 인원</div>
+          <ul class="plan-features">
+            <li>무제한 메시지 기록</li>
+            <li>파일 공유 무제한</li>
+            <li>영상 회의 최대 8시간</li>
+            <li>400+ 앱 연동</li>
+            <li>우선 고객 지원 (24/7)</li>
+            <li>고급 분석 대시보드</li>
+          </ul>
+          <a href="#" class="plan-btn plan-btn-primary">14일 무료 체험</a>
+        </div>
+        <!-- 엔터프라이즈 -->
+        <div class="pricing-card glass-card aos aos-d3">
+          <div class="plan-name">엔터프라이즈</div>
+          <div class="plan-price" style="font-size:1.8rem">맞춤 견적</div>
+          <div class="plan-desc">대기업 · 공공기관</div>
+          <ul class="plan-features">
+            <li>프로 플랜 모든 기능</li>
+            <li>SSO / SAML 2.0 연동</li>
+            <li>전담 고객 성공 매니저</li>
+            <li>SLA 99.99% 보장</li>
+            <li>온프레미스 배포 지원</li>
+            <li>맞춤형 보안 감사</li>
+          </ul>
+          <a href="#" class="plan-btn plan-btn-outline">영업팀 문의</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━ G. 고객 후기 ━━━━━━━━━━━━━━━━━━━━ -->
+  <section id="testimonials">
+    <div class="container">
+      <div class="section-header aos">
+        <div class="section-tag">고객 후기</div>
+        <h2>3,000개 기업이 선택한 이유</h2>
+        <p>다양한 업종의 팀들이 MessageFlow로 소통 방식을 바꿨습니다.</p>
+      </div>
+      <div class="testimonials-grid">
+        <div class="testimonial-card glass-card aos aos-d1">
+          <div class="stars">★★★★★</div>
+          <p class="testimonial-text">"MessageFlow 도입 후 내부 이메일이 70% 줄었습니다. 프로젝트별 채널로 소통이 훨씬 명확해졌고, 원격 근무 팀의 협업 속도도 눈에 띄게 빨라졌습니다."</p>
+          <div class="testimonial-author">
+            <div class="author-avatar" style="background:linear-gradient(135deg,#667eea,#764ba2)">김</div>
+            <div class="author-info">
+              <div class="author-name">김지훈</div>
+              <div class="author-role">CTO · 테크스타트(주)</div>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card glass-card aos aos-d2">
+          <div class="stars">★★★★★</div>
+          <p class="testimonial-text">"보안이 가장 중요했는데, ISO 인증과 국내 서버 저장이 결정적인 이유였습니다. 금융권 규정도 완벽히 충족하면서 팀 소통 효율도 크게 개선됐습니다."</p>
+          <div class="testimonial-author">
+            <div class="author-avatar" style="background:linear-gradient(135deg,#f093fb,#f5576c)">이</div>
+            <div class="author-info">
+              <div class="author-name">이수연</div>
+              <div class="author-role">IT 보안팀장 · 한국핀테크뱅크</div>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card glass-card aos aos-d3">
+          <div class="stars">★★★★★</div>
+          <p class="testimonial-text">"400개 이상의 연동 덕분에 기존에 쓰던 모든 도구를 그대로 유지하면서 소통만 MessageFlow로 통합했습니다. 전환 비용과 학습 비용이 거의 없었어요."</p>
+          <div class="testimonial-author">
+            <div class="author-avatar" style="background:linear-gradient(135deg,#43e97b,#38f9d7)">박</div>
+            <div class="author-info">
+              <div class="author-name">박민준</div>
+              <div class="author-role">운영 총괄 · 글로벌커머스코리아</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━ H. 최종 CTA ━━━━━━━━━━━━━━━━━━━━ -->
+  <section id="cta-final">
+    <div class="cta-orbs" aria-hidden="true">
+      <div class="cta-orb-1"></div>
+      <div class="cta-orb-2"></div>
+    </div>
+    <div class="cta-box aos">
+      <h2>지금 바로 팀과 함께 시작하세요</h2>
+      <p>3,000개 이상의 기업이 선택한 MessageFlow로<br>팀 소통을 한 단계 업그레이드하세요.</p>
+      <a href="#" class="btn-primary">무료로 시작하기 — 신용카드 불필요</a>
+      <p class="cta-note">14일 무료 체험 &nbsp;·&nbsp; 언제든 취소 가능 &nbsp;·&nbsp; 설치 불필요</p>
+    </div>
+  </section>
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━ I. 푸터 ━━━━━━━━━━━━━━━━━━━━ -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="nav-logo" href="#">MessageFlow</a>
+        <p>팀 소통의 미래를 만들어갑니다. 실시간 메시지, 영상 회의, 파일 공유를 하나의 플랫폼으로 통합했습니다.</p>
+      </div>
+      <div class="footer-col">
+        <h4>제품</h4>
+        <ul>
+          <li><a href="#">기능 소개</a></li>
+          <li><a href="#">요금제</a></li>
+          <li><a href="#">보안</a></li>
+          <li><a href="#">연동 서비스</a></li>
+          <li><a href="#">변경 이력</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>회사</h4>
+        <ul>
+          <li><a href="#">회사 소개</a></li>
+          <li><a href="#">채용 공고</a></li>
+          <li><a href="#">보도자료</a></li>
+          <li><a href="#">파트너십</a></li>
+          <li><a href="#">블로그</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>지원</h4>
+        <ul>
+          <li><a href="#">도움말 센터</a></li>
+          <li><a href="#">개발자 API</a></li>
+          <li><a href="#">상태 페이지</a></li>
+          <li><a href="#">커뮤니티</a></li>
+          <li><a href="#">문의하기</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2024 MessageFlow Inc. 모든 권리 보유.</p>
+      <div class="footer-legal">
+        <a href="#">개인정보처리방침</a>
+        <a href="#">이용약관</a>
+        <a href="#">쿠키 정책</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // ── 1. 네비게이션 스크롤 glass 효과
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 60);
+    }, { passive: true });
+
+    // ── 2. 모바일 햄버거
+    const hamburger = document.getElementById('hamburger');
+    const navDrawer  = document.getElementById('navDrawer');
+    hamburger.addEventListener('click', () => {
+      const isOpen = navDrawer.classList.toggle('open');
+      hamburger.textContent = isOpen ? '✕' : '☰';
+      hamburger.setAttribute('aria-label', isOpen ? '메뉴 닫기' : '메뉴 열기');
+    });
+
+    // ── 3. 부드러운 앵커 스크롤
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        const href = a.getAttribute('href');
+        if (href === '#') return;
+        e.preventDefault();
+        const target = document.querySelector(href);
+        if (target) {
+          const offset = 80;
+          const top = target.getBoundingClientRect().top + window.scrollY - offset;
+          window.scrollTo({ top, behavior: 'smooth' });
+          navDrawer.classList.remove('open');
+          hamburger.textContent = '☰';
+        }
+      });
+    });
+
+    // ── 4. 요금제 월간/연간 토글
+    const billingToggle = document.getElementById('billingToggle');
+    const proPrice      = document.getElementById('proPrice');
+    const annualBadge   = document.getElementById('annualBadge');
+    const lblMonthly    = document.getElementById('lblMonthly');
+    const lblAnnual     = document.getElementById('lblAnnual');
+
+    billingToggle.addEventListener('change', () => {
+      const isAnnual = billingToggle.checked;
+      proPrice.textContent    = isAnnual ? '₩7,920' : '₩9,900';
+      annualBadge.classList.toggle('show', isAnnual);
+      lblMonthly.classList.toggle('active', !isAnnual);
+      lblAnnual.classList.toggle('active',  isAnnual);
+    });
+
+    // ── 5. IntersectionObserver 스크롤 진입 애니메이션
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08 });
+
+    document.querySelectorAll('.aos').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
